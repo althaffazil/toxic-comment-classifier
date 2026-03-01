@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Toxic Comment Classification System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body.dark-mode {
+            background-color: #121212 !important;
+            color: #e0e0e0;
+        }
+
+        .dark-mode .card {
+            background-color: #1e1e1e;
+            color: #e0e0e0;
+        }
+
+        .dark-mode textarea,
+        .dark-mode .form-control {
+            background-color: #2a2a2a;
+            color: #ffffff;
+            border: 1px solid #444;
+        }
+
+        .dark-mode .list-group-item {
+            background-color: #2a2a2a;
+            color: #ffffff;
+            border-color: #444;
+        }
+
+        .dark-mode .progress {
+            background-color: #3a3a3a;
+        }
+
+        .toggle-btn {
+            cursor: pointer;
+        }
+
+        body, .card, .form-control, .list-group-item {
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<div class="container mt-5 mb-5">
+
+    <div class="card shadow-lg p-4">
+
+        <!-- Header with Toggle -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="m-0">Toxic Comment Classification System</h2>
+            <button id="themeToggle" class="btn btn-outline-secondary btn-sm toggle-btn">
+                🌙 Dark Mode
+            </button>
+        </div>
+
+        <form method="POST">
+            <div class="mb-3">
+                <textarea 
+                    name="comment" 
+                    class="form-control" 
+                    rows="4" 
+                    placeholder="Enter comment..."
+                    required>{{ text }}</textarea>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    Analyze
+                </button>
+            </div>
+        </form>
+
+        {% if result %}
+        <hr class="my-4">
+
+        <!-- Summary Section -->
+        <div class="mb-4">
+
+            <h4>Prediction Summary</h4>
+
+            {% if predicted_labels %}
+                <div class="alert alert-danger">
+                    <strong>Toxic Labels Detected:</strong>
+                    {{ predicted_labels | join(", ") }}
+                </div>
+            {% else %}
+                <div class="alert alert-success">
+                    No toxic content detected.
+                </div>
+            {% endif %}
+
+            <p>
+                <strong>Highest Confidence:</strong>
+                <span class="badge bg-dark">
+                    {{ "%.4f"|format(max_score) }}
+                </span>
+            </p>
+
+        </div>
+
+        <!-- Detailed Scores -->
+        <h4>Detailed Probabilities</h4>
+
+        <div class="list-group">
+
+            {% for label, score in result.items() %}
+
+            {% if score >= 0.7 %}
+                {% set bar_color = "bg-danger" %}
+            {% elif score >= 0.4 %}
+                {% set bar_color = "bg-warning" %}
+            {% else %}
+                {% set bar_color = "bg-success" %}
+            {% endif %}
+
+            <div class="list-group-item">
+
+                <div class="d-flex justify-content-between">
+                    <strong>{{ label }}</strong>
+                    <span class="badge bg-secondary">
+                        {{ "%.4f"|format(score) }}
+                    </span>
+                </div>
+
+                <div class="progress mt-2" style="height: 10px;">
+                    <div 
+                        class="progress-bar {{ bar_color }}" 
+                        role="progressbar" 
+                        style="width: {{ score * 100 }}%">
+                    </div>
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<script>
+    const toggleBtn = document.getElementById("themeToggle");
+
+    // Load saved theme
+    if (localStorage.getItem("theme") === "dark") {
+        document.body.classList.add("dark-mode");
+        toggleBtn.innerText = "☀️ Light Mode";
+    }
+
+    toggleBtn.addEventListener("click", function () {
+        document.body.classList.toggle("dark-mode");
+
+        if (document.body.classList.contains("dark-mode")) {
+            localStorage.setItem("theme", "dark");
+            toggleBtn.innerText = "☀️ Light Mode";
+        } else {
+            localStorage.setItem("theme", "light");
+            toggleBtn.innerText = "🌙 Dark Mode";
+        }
+    });
+</script>
+
+</body>
+</html>
